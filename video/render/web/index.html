@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+</head><body>
+<canvas id="c"></canvas>
+<script type="module">
+import * as L from './lib.js';
+import { SHOTS } from './shots.js';
+let ctx = null;
+window.__setup = (name, pr) => {
+  L.initRenderer(document.getElementById('c'), pr);
+  ctx = SHOTS[name]();
+  L.initComposer(ctx.scene, ctx.camera, ctx.bloom);
+  return true;
+};
+window.__frame = (i) => {
+  const t = i / 30;
+  ctx.update(t, i);
+  L.renderFrame();
+  return document.getElementById('c').toDataURL('image/jpeg', 0.94);
+};
+window.__ready = true;
+</script>
+</body></html>

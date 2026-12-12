@@ -1,0 +1,16 @@
+.DS_Store
+# heavy / regenerable
+video/build*/
+video/render/node_modules/
+video/render/frames/
+video/render/out/
+video/tts/.venv/
+video/tts/test/
+video/voice_test/
+video/music_options/
+# media: ElevenLabs free-tier voice audio and AI images are not redistributed
+video/*.mp4
+video/*.wav
+video/assets/*.mp3
+video/assets/*.wav
+video/assets/*.png
