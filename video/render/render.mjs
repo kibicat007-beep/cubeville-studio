@@ -15,10 +15,12 @@ const FRAMES = { s07: 180, s10: 180, s13: 120, s14: 120, s15: 120,
   q01: 105, q02: 90, q03: 90, q04: 90, q05: 60, q06: 90, q07a: 30, q07b: 30, q07c: 30, q08: 90, q09: 60, q10: 60, q11: 90, q12: 90, q13: 90, q14: 90, q15: 60, q16: 105, q17: 105, q18: 90, r05: 1, r00: 1, r01: 48, r02: 90, r03: 132, r04: 120,
   z00: 1, z01: 119, z02: 105, z03: 101, z04: 89, z05a: 40, z05b: 37, z05c: 40, z06: 90, z07: 75, z08: 78, z09: 86, z10: 59, z11: 48,
   z201: 99, z202: 35, z203: 27, z204: 47, z205: 79, z206: 69, z207: 71, z208: 87, z209: 95, z210: 49, z211: 97, z212a: 85, z212b: 52,
-  y201: 95, y202: 33, y203: 23, y204: 45, y205: 77, y206: 66, y207: 68, y208: 84, y209: 92, y210: 47, y211: 95, y212a: 83, y212b: 50 };
+  y201: 95, y202: 33, y203: 23, y204: 45, y205: 77, y206: 66, y207: 68, y208: 84, y209: 92, y210: 47, y211: 95, y212a: 83, y212b: 50,
+  y301a: 36, y301b: 36, y301c: 34, y302: 49, y303: 77, y304: 72, y305: 83, y306: 100, y307: 34, y308: 47, y309: 86, y310: 56, y311: 122, y312: 81 };
 const Z1 = ['z01', 'z02', 'z03', 'z04', 'z05a', 'z05b', 'z05c', 'z06', 'z07', 'z08', 'z09', 'z10', 'z11'];
 const Z2 = ['z201', 'z202', 'z203', 'z204', 'z205', 'z206', 'z207', 'z208', 'z209', 'z210', 'z211', 'z212a', 'z212b'];
 const Y2 = ['y201', 'y202', 'y203', 'y204', 'y205', 'y206', 'y207', 'y208', 'y209', 'y210', 'y211', 'y212a', 'y212b'];
+const Y3 = ['y301a', 'y301b', 'y301c', 'y302', 'y303', 'y304', 'y305', 'y306', 'y307', 'y308', 'y309', 'y310', 'y311', 'y312'];
 const PART3 = ['q01', 'q02', 'q03', 'q04', 'q05', 'q06', 'q07a', 'q07b', 'q07c', 'q08', 'q09', 'q10', 'q11', 'q12', 'q13', 'q14', 'q15', 'q16', 'q17', 'q18'];
 const PART2 = ['p02', 'p03', 'p04', 'p05', 'p06', 'p07a', 'p07b', 'p07c', 'p08', 'p09', 'p10', 'p11', 'p12', 'p13a', 'p13b', 'p14', 'p15', 'p16'];
 const ALL = Array.from({ length: 15 }, (_, i) => 's' + String(i + 1).padStart(2, '0'));
@@ -26,7 +28,7 @@ const ALL = Array.from({ length: 15 }, (_, i) => 's' + String(i + 1).padStart(2,
 const argv = process.argv.slice(2);
 const shots = argv.filter(a => !a.startsWith('--'));
 const opt = Object.fromEntries(argv.filter(a => a.startsWith('--')).map(a => a.slice(2).split('=')));
-const list = shots.length ? shots.flatMap(s => s === 'part2' ? PART2 : s === 'part3' ? PART3 : s === 'z1' ? Z1 : s === 'z2' ? Z2 : s === 'y2' ? Y2 : [s]) : ALL;
+const list = shots.length ? shots.flatMap(s => s === 'part2' ? PART2 : s === 'part3' ? PART3 : s === 'z1' ? Z1 : s === 'z2' ? Z2 : s === 'y2' ? Y2 : s === 'y3' ? Y3 : [s]) : ALL;
 const PR = Number(opt.pr ?? 2);
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json' };
