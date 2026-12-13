@@ -16,11 +16,26 @@ window.__setup = (name, pr) => {
   L.initComposer(ctx.scene, ctx.camera, ctx.bloom);
   return true;
 };
+// optional per-shot post FX: ctx.fx(t) -> { mb: shutter s, n: subframes, flash: 0..1, flashCol, shake: px, roll: rad, zoom, vig }
+const out = document.createElement('canvas'); const o2 = out.getContext('2d');
 window.__frame = (i) => {
-  const t = i / 30;
-  ctx.update(t, i);
-  L.renderFrame();
-  return document.getElementById('c').toDataURL('image/jpeg', 0.94);
+  const t = i / 30, gl = document.getElementById('c');
+  const fx = ctx.fx ? ctx.fx(t) : null;
+  if (!fx) { ctx.update(t, i); L.renderFrame(); return gl.toDataURL('image/jpeg', 0.94); }
+  const W = gl.width, H = gl.height; if (out.width !== W) { out.width = W; out.height = H; }
+  const n = fx.mb > 0 ? (fx.n ?? 7) : 1;
+  o2.setTransform(1, 0, 0, 1, 0, 0); o2.globalAlpha = 1; o2.fillStyle = '#000'; o2.fillRect(0, 0, W, H);
+  const z = (fx.zoom ?? 1) * (fx.shake || fx.roll ? 1.04 : 1), sx = (fx.sx ?? 0) * W / 540, sy = (fx.sy ?? 0) * W / 540;
+  for (let k = 0; k < n; k++) {
+    const tt = n > 1 ? t + (k / (n - 1) - 0.5) * fx.mb : t;
+    ctx.update(tt, i); L.renderFrame();
+    o2.setTransform(1, 0, 0, 1, 0, 0); o2.translate(W / 2 + sx, H / 2 + sy); o2.rotate(fx.roll ?? 0); o2.scale(z, z); o2.translate(-W / 2, -H / 2);
+    o2.globalAlpha = 1 / (k + 1); o2.drawImage(gl, 0, 0);
+  }
+  o2.setTransform(1, 0, 0, 1, 0, 0); o2.globalAlpha = 1;
+  if (fx.vig) { const g = o2.createRadialGradient(W / 2, H / 2, H * 0.28, W / 2, H / 2, H * 0.62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${fx.vig})`); o2.fillStyle = g; o2.fillRect(0, 0, W, H); }
+  if (fx.flash > 0) { o2.globalAlpha = Math.min(1, fx.flash); o2.fillStyle = fx.flashCol ?? '#fff'; o2.fillRect(0, 0, W, H); o2.globalAlpha = 1; }
+  return out.toDataURL('image/jpeg', 0.94);
 };
 window.__ready = true;
 </script>

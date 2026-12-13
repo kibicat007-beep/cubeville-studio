@@ -24,7 +24,7 @@ const DET = { angry: 0.55, calm: 0.45 }; // "determined"
 const BLOOM = { strength: 0.38, threshold: 1.8 };
 
 // ---------------- props ----------------
-function makeCart() {
+export function makeCart() {
   const g = new THREE.Group(), cm = chrome(0.9, 0.25);
   const wire = new THREE.MeshStandardMaterial({ color: 0xdfe4ee, metalness: 0.85, roughness: 0.3, wireframe: true });
   const bk = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.62, 1.35, 6, 4, 8), wire); bk.position.y = 1.05; g.add(bk);
@@ -37,7 +37,7 @@ function makeCart() {
   for (const [x, z, c, h] of [[-0.2, -0.3, 0xff8a2a, 0.4], [0.18, 0.1, 0x4a7cff, 0.3], [0.1, -0.35, 0xffd21f, 0.5], [-0.15, 0.35, 0x3fbf5a, 0.25]]) g.add(at(box(0.28, h, 0.24, c, { r: 0.04 }), x, 0.8 + h / 2, z, 0, x * 2, 0));
   return g;
 }
-function makeFreezer() {
+export function makeFreezer() {
   const g = new THREE.Group(), W = 1.9, H = 0.95, D = 0.95, th = 0.07, wc = 0xf4f6fa;
   g.add(at(box(W, th, D, wc, { r: 0.02 }), 0, th / 2, 0));
   g.add(at(box(W, H, th, wc, { r: 0.03 }), 0, H / 2, D / 2 - th / 2));
@@ -55,7 +55,7 @@ function makeFreezer() {
   const L = new THREE.PointLight(0xa8f0ff, 0, 3.5, 1.5); L.position.set(0, H + 0.3, 0.7); g.add(L);
   return { g, lid, seam, L, H, D };
 }
-function watermelon(r = 0.3) {
+export function watermelon(r = 0.3) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
   x.fillStyle = '#3f9b3a'; x.fillRect(0, 0, 256, 128);
   for (let i = 0; i < 14; i++) { x.fillStyle = '#1f5a22'; x.beginPath(); const u = i * 256 / 14; x.moveTo(u, 0); for (let y = 0; y <= 128; y += 8) x.lineTo(u + Math.sin(y * 0.2 + i) * 4, y); for (let y = 128; y >= 0; y -= 8) x.lineTo(u + 9 + Math.sin(y * 0.2 + i + 1) * 4, y); x.fill(); }
@@ -63,32 +63,32 @@ function watermelon(r = 0.3) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 20), mat(0xffffff, { map: t, roughness: 0.35 })); m.castShadow = true; m.scale.set(1, 0.92, 1);
   return m;
 }
-function puff(scene, n = 14, col = 0xe8f6ff) {
+export function puff(scene, n = 14, col = 0xe8f6ff) {
   const P = []; const r = rng(5);
   for (let i = 0; i < n; i++) { const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false }); const s = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), m); scene.add(s); P.push({ s, m, d: V(r() - 0.5, r() * 0.6 + 0.2, r() - 0.5).normalize(), k: 0.6 + r() * 0.8 }); }
   return (o, t, a, dur = 0.8) => P.forEach(({ s, m, d, k }) => { const u = (t - a) / dur; if (u < 0 || u > 1) { m.opacity = 0; return; } s.position.copy(o).addScaledVector(d, easeOut(u) * 0.9 * k); s.scale.setScalar(0.6 + u * 2.2 * k); m.opacity = 0.7 * (1 - u); });
 }
-function badge() { // red "1" notification bubble
+export function badge() { // red "1" notification bubble
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
   x.fillStyle = '#ff2a3a'; x.beginPath(); x.arc(64, 64, 58, 0, TAU); x.fill(); x.fillStyle = '#fff'; x.font = 'bold 84px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('1', 64, 70);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, fog: false }));
 }
 // Tobi lying on his belly (superman slide), heading along local +z
-function bellyPose(T, t) {
+export function bellyPose(T, t) {
   T.rig.rotation.x = Math.PI / 2; T.rig.position.y = 0.33;
   T.head.rotation.x = -1.05; T.head.rotation.z = 0;
   T.armL.rotation.set(-Math.PI + 0.15, 0, 0.25); T.armR.rotation.set(-Math.PI + 0.15, 0, -0.25);
   T.legL.rotation.x = 0.12 + Math.sin(t * 9) * 0.05; T.legR.rotation.x = 0.2 - Math.sin(t * 9) * 0.05;
 }
-function speedLines(scene, n = 24, col = 0xffffff) {
+export function speedLines(scene, n = 24, col = 0xffffff) {
   const L = []; const r = rng(31);
   for (let i = 0; i < n; i++) { const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.0, depthWrite: false }); const b = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 1.2), m); scene.add(b); L.push({ b, m, x: (r() - 0.5) * 3, y: 0.15 + r() * 2.4, o: r() * 6 }); }
   return (t, zc, k = 1, sp = 14) => L.forEach(({ b, m, x, y, o }) => { b.position.set(x, y, zc + 3 - ((t * sp + o * 3) % 8)); m.opacity = 0.35 * k; });
 }
 
 // supermarket storefront (glass wall + sliding doors), zombies outside
-function storefront() {
+export function storefront() {
   const scene = base('#02040a', '#0a1220', 0x04070e, 7, 26);
   lights(scene, { key: 0x8fa8ff, keyI: 0.7, keyPos: [2, 8, 4], target: [0, 1, -3], sky: 0x2a3460, ground: 0x121420, hemiI: 0.55, rim: 0x7dff6a, rimI: 2.0, rimPos: [0, 4, -9], shadow: 5 });
   scene.add(at(box(14, 0.1, 10, mat(0xb8bcc8, { roughness: 0.25 })), 0, -0.05, 2));
@@ -126,7 +126,7 @@ function storefront() {
 }
 
 // town hall tower with the giant spiral screen
-function townHall(scene, z = -38) {
+export function townHall(scene, z = -38) {
   const sc = screen(512, 288);
   const st = 0x6a6478, roof = 0x3a2a4a;
   scene.add(at(box(14, 8, 6, st, { r: 0.1 }), 0, 4, z));
@@ -137,13 +137,14 @@ function townHall(scene, z = -38) {
   scene.add(at(box(8.2, 4.8, 0.4, 0x1a1a22, { r: 0.08 }), 0, 13.2, z + 1.8));
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 4.3), sc.m); sc.m.fog = false; at(scr, 0, 13.2, z + 2.02); scene.add(scr);
   const ck = clockTex(); const face = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 3.0), ck.m); ck.m.fog = false; at(face, 0, 17.4, z + 1.62); scene.add(face);
-  scene.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.65, 0.2, 40), mat(0xc8a050, { metalness: 0.6, roughness: 0.3 })), 0, 17.4, z + 1.5, Math.PI / 2, 0, 0));
+  scene.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.65, 0.2, 128), mat(0xc8a050, { metalness: 0.6, roughness: 0.3 })), 0, 17.4, z + 1.5, Math.PI / 2, 0, 0));
+  scene.add(at(new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.09, 16, 160), mat(0xd8b060, { metalness: 0.7, roughness: 0.25 })), 0, 17.4, z + 1.64)); // smooth gold rim
   const L = new THREE.PointLight(0x9a5cff, 60, 40, 1.2); L.position.set(0, 12, z + 7); scene.add(L);
   const L2 = new THREE.PointLight(0x7dff6a, 30, 30, 1.2); L2.position.set(0, 10, z + 9); scene.add(L2);
   const beams = [0, 1, 2].map(i => { const m = new THREE.MeshBasicMaterial({ color: i === 1 ? 0x7dff6a : 0xb45cff, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }); const b = new THREE.Mesh(new THREE.ConeGeometry(4, 34, 24, 1, true), m); const g = new THREE.Group(); g.position.set(0, 13.2, z + 2.2); b.position.y = -17; g.add(b); scene.add(g); return g; });
   return { sc, ck, L, L2, beams, update(t) { ck.draw(49); sc.draw('spiral', t, { gain: 1.25 }); L.intensity = 50 + 14 * Math.sin(t * 6); L2.intensity = 24 + 10 * Math.sin(t * 6 + 2); beams.forEach((g, i) => { g.rotation.set(-1.15 + Math.sin(t * 0.9 + i * 2) * 0.12, 0, (i - 1) * 0.55 + Math.sin(t * 0.7 + i) * 0.15); }); } };
 }
-function clockTex() {
+export function clockTex() {
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
