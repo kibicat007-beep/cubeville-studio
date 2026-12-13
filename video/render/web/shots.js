@@ -548,4 +548,5 @@ import { s04, s06, s11, s13, s14, s15 } from './shots2.js';
 import * as P2 from './shots3.js';
 import * as P3 from './shots4.js';
 import * as P4 from './shots5.js';
-export const SHOTS = { ...P2.PART2, ...P3.PART3, ...P4.PART3R, s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12, s13, s14, s15 };
+import * as P6 from './shots6.js';
+export const SHOTS = { ...P6.Z1, ...P2.PART2, ...P3.PART3, ...P4.PART3R, s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12, s13, s14, s15 };
