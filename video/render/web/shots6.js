@@ -36,7 +36,7 @@ export function makeBarber(o = {}) {
 }
 export const makeDriver = o => makePerson({ shirt: 0x8fb8e8, sleeve: 0x8fb8e8, pants: 0x2a3a6a, pantsH: 0.4, legColor: 0x2a3a6a, shoes: 0x1a1a1a, hair: 'none', hairColor: 0x5a3a2a, cap: 0x23306a, flare: 0.08, bodyH: 0.9, bodyW: 1.05, legH: 0.75, armLen: 0.72, seed: 17, ...o });
 
-function person(fn, o) { const R = fn(o); R.F = upgradeFace(R); return R; }
+export function person(fn, o) { const R = fn(o); R.F = upgradeFace(R); return R; }
 function zombify(R) {
   R.root.traverse(m => {
     if (!m.isMesh || !m.material?.color) return; const h = m.material.color.getHex();
@@ -44,7 +44,7 @@ function zombify(R) {
   });
   R.P.skin = ZG;
 }
-function zombie(fn, o) { const R = fn(o); zombify(R); R.F = upgradeFace(R); glowEyes(R, 1); return R; }
+export function zombie(fn, o) { const R = fn(o); zombify(R); R.F = upgradeFace(R); glowEyes(R, 1); return R; }
 export function glowEyes(R, k) {
   R.eyes.forEach(e => {
     if (!e.c0) e.c0 = e.wm.color.clone();
@@ -53,13 +53,13 @@ export function glowEyes(R, k) {
   });
 }
 // zombie face: droopy lids, slack mouth, glowing eyes; lf = lip frame (moan)
-function zface(R, t, lf, o = {}) {
+export function zface(R, t, lf, o = {}) {
   emote(R.F, { neutral: 1 }, { lid: 0.3, smile: -0.2, open: 0.35, brIn: 0.5, blush: 0, pupS: 0.45, tongueOn: 0, ...o });
   if (lf) talk(R.F, lf, 1);
   apply(R.F, t, { blink: false, headX: o.headX ?? 0 }); glowEyes(R, o.glow ?? 1);
 }
 // shuffle walk, left arm reaching, right arm raising a selfie stick
-function zwalk(R, t, ph = 0, amp = 1) {
+export function zwalk(R, t, ph = 0, amp = 1) {
   const s = Math.sin(t * 4 + ph);
   R.legL.rotation.x = s * 0.35 * amp; R.legR.rotation.x = -s * 0.35 * amp;
   R.rig.rotation.z = Math.sin(t * 2 + ph) * 0.07; R.rig.position.y = Math.abs(Math.cos(t * 4 + ph)) * 0.04 * amp;
@@ -69,10 +69,10 @@ function zwalk(R, t, ph = 0, amp = 1) {
   if (R.selfie) R.selfie.rotation.x = -R.armR.rotation.x;
 }
 const hv = new THREE.Vector3();
-function handPos(R, side = 'R') { (side === 'R' ? R.armR : R.armL).children[1].getWorldPosition(hv); return hv.clone(); }
+export function handPos(R, side = 'R') { (side === 'R' ? R.armR : R.armL).children[1].getWorldPosition(hv); return hv.clone(); }
 
 // ---------------- screens (canvas textures) ----------------
-function screen(w = 256, h = 448) {
+export function screen(w = 256, h = 448) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
@@ -118,14 +118,14 @@ function screen(w = 256, h = 448) {
   };
   return S;
 }
-function phoneMesh(S, o = {}) {
+export function phoneMesh(S, o = {}) {
   const g = new THREE.Group(), s = o.s ?? 1;
   g.add(at(box(0.34 * s, 0.62 * s, 0.05 * s, 0x15151c, { r: 0.04 * s }), 0, 0, 0));
   const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.3 * s, 0.56 * s), S.m); sc.position.z = 0.027 * s; g.add(sc);
   if (o.both) { const b = sc.clone(); b.position.z = -0.027 * s; b.rotation.y = Math.PI; g.add(b); }
   noShadow(g); return g;
 }
-function selfie(R, S) {
+export function selfie(R, S) {
   const g = new THREE.Group(); g.position.y = -R.P.armLen - 0.06; R.armR.add(g);
   g.add(at(cyl(0.025, 0.025, 1.0, 0x2a2a2a, 8), 0, -0.5, 0));
   const ph = phoneMesh(S, { both: true, s: 0.8 }); const pg = new THREE.Group(); pg.position.y = -1.05; pg.add(ph); g.add(pg);
@@ -133,7 +133,7 @@ function selfie(R, S) {
 }
 
 // ---------------- sets ----------------
-function nightStreet(o = {}) {
+export function nightStreet(o = {}) {
   const scene = nightScene('#050816', '#1c1440', 0x0d1030, 9, 32);
   moonRig(scene, { keyI: 1.2, rimI: 2.6 });
   scene.add(at(box(60, 0.2, 70, 0x1f3a2a, { r: 0.05 }), 0, -0.1, -20));
@@ -157,7 +157,7 @@ function nightStreet(o = {}) {
   }
   return { scene, lamps };
 }
-const lampSet = (l, k) => { l.bm.emissiveIntensity = 3 * k; l.L.intensity = 7 * k; };
+export const lampSet = (l, k) => { l.bm.emissiveIntensity = 3 * k; l.L.intensity = 7 * k; };
 
 function barberShop() {
   const scene = base('#0b0f18', '#141a28', 0x0b0f18, 8, 20);
@@ -207,7 +207,7 @@ function busInterior() {
   return { scene, outside, wheel };
 }
 
-function market() {
+export function market() {
   const scene = base('#03050c', '#070b16', 0x05070e, 5, 20);
   lights(scene, { key: 0x8fa8ff, keyI: 0.9, keyPos: [2, 9, 5], target: [0, 0, -2], sky: 0x2a3460, ground: 0x121420, hemiI: 0.6, rim: 0x7fffd0, rimI: 0.9, rimPos: [-2, 5, -8], shadow: 5 });
   scene.add(at(box(10, 0.1, 30, mat(0xb8bcc8, { roughness: 0.25 })), 0, -0.05, -8));
@@ -236,7 +236,7 @@ function market() {
   scene.add(at(box(10, 5, 0.2, 0x1a1e2a), 0, 2.5, -16.2));
   return { scene, tubes };
 }
-function flicker(tubes, t) { tubes.forEach((u, i) => { const k = i === 1 ? (noise(t * 9, 3) > 0.25 ? 0.1 : 1) : 1; u.m.emissiveIntensity = 2.5 * k; u.L.intensity = 3.5 * k; }); }
+export function flicker(tubes, t) { tubes.forEach((u, i) => { const k = i === 1 ? (noise(t * 9, 3) > 0.25 ? 0.1 : 1) : 1; u.m.emissiveIntensity = 2.5 * k; u.L.intensity = 3.5 * k; }); }
 // kids hiding on the floor of the aisle
 function kidsOnFloor(scene) {
   const T = person(makeTobi); sit(T, 0); at(T.root, -0.55, T.root.position.y, 0.0, 0, 0.3, 0); scene.add(T.root);
